@@ -143,7 +143,7 @@ def main():
 
         used_pct = (count24h / 1500) * 100
         rate_color = "\033[31m" if used_pct >= 80 else "\033[33m" if used_pct >= 50 else "\033[32m"
-        rate_str = f"{rate_color}24h:{used_pct:.1f}% ({count24h}/1500){reset}"
+        rate_str = f"{rate_color}24h:{count24h}/1500 ({used_pct:.1f}%){reset}"
         print(f"{ctx_color}{ctx_str}{reset} | {rate_str}", end="")
         return
 
