@@ -41,6 +41,7 @@ def main():
         # If no json on stdin, exit gracefully
         return
 
+    product = data.get("product", "claude")
     now = int(time.time())
     reset = "\033[0m"
 
@@ -117,6 +118,34 @@ def main():
             ctx_str = f"{model} | {used_k}/{total_k} ({used_int}%)"
         else:
             ctx_str = f"{model} | Context: {used_int}%"
+
+    if product == "antigravity":
+        count24h = 0
+        try:
+            history_path = os.path.expanduser('~/.gemini/antigravity-cli/history.jsonl')
+            if os.path.exists(history_path):
+                sec24h = 24 * 3600
+                start24h = now - sec24h
+                with open(history_path, 'r', encoding='utf-8') as f:
+                    for line in f:
+                        line = line.strip()
+                        if not line:
+                            continue
+                        try:
+                            entry = json.loads(line)
+                            ts = int(entry.get("timestamp", 0) / 1000)
+                            if start24h <= ts <= now:
+                                count24h += 1
+                        except Exception:
+                            pass
+        except Exception:
+            pass
+
+        used_pct = (count24h / 1500) * 100
+        rate_color = "\033[31m" if used_pct >= 80 else "\033[33m" if used_pct >= 50 else "\033[32m"
+        rate_str = f"{rate_color}24h:{used_pct:.1f}% ({count24h}/1500){reset}"
+        print(f"{ctx_color}{ctx_str}{reset} | {rate_str}", end="")
+        return
 
     rate_parts = []
     if five and five.get("used_percentage") is not None:
