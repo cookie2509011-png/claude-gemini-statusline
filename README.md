@@ -2,16 +2,7 @@
 
 A lightweight, real-time monitoring tool for developer AI CLI tools. It provides color-coded context window utilization and rate-limit pacing indicators for both **Claude Code** (`claude`) and **Antigravity CLI** (`gemini`).
 
-### Format Previews
-
-* **Claude Code:**
-  ```text
-  Claude 3.5 Sonnet | 10k/200k (5%) | 5h:12% (p:8%, ~03:40) 7d:2% (p:1%)
-  ```
-* **Antigravity / Gemini CLI:**
-  ```text
-  Gemini 3.1 Pro (Low) | 59k/1049k (6%) | 24h:82/1500 (5.5%)
-  ```
+![Statusline Preview](statusline_preview.png)
 
 ---
 
@@ -42,6 +33,8 @@ According to the official Google for Developers documentation, the daily request
 | Google AI Ultra | 120 | 2,000 |
 | Standard | 120 | 1,500 |
 | Enterprise | 120 | 2,000 |
+
+*Sources: [Google Cloud Gemini Quotas & Limits](https://docs.cloud.google.com/gemini/docs/quotas)*
 
 *   **Google AI Pro Default:** This script currently defaults to the **Google AI Pro** tier limit of **1,500 requests per day**.
 *   **Dynamic Tier Scaling:** The script is prepared to leverage the `"plan_tier"` field passed by the CLI payload to dynamically scale these daily limits automatically in future releases.

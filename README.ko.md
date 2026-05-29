@@ -2,16 +2,7 @@
 
 개발자용 AI CLI 도구를 위한 실시간 가벼운 모니터링 도구입니다. **Claude Code** (`claude`)와 **Antigravity CLI** (`gemini`) 모두에 대해 색상으로 구분된 컨텍스트 창 사용량 및 사용 제한 표시를 제공합니다.
 
-### 포맷 미리보기
-
-* **Claude Code:**
-  ```text
-  Claude 3.5 Sonnet | 10k/200k (5%) | 5h:12% (p:8%, ~03:40) 7d:2% (p:1%)
-  ```
-* **Antigravity / Gemini CLI:**
-  ```text
-  Gemini 3.1 Pro (Low) | 59k/1049k (6%) | 24h:82/1500 (5.5%)
-  ```
+![Statusline Preview](statusline_preview.png)
 
 ---
 
@@ -42,6 +33,8 @@ Google for Developers 공식 문서에 따른 Gemini CLI 및 개발자 에이전
 | Google AI Ultra | 120 | 2,000 |
 | 표준 (Standard) | 120 | 1,500 |
 | 엔터프라이즈 (Enterprise) | 120 | 2,000 |
+
+*출처: [Google Cloud Gemini 할당량 및 제한사항](https://docs.cloud.google.com/gemini/docs/quotas?hl=ko)*
 
 *   **Google AI Pro 기본 적용:** 본 스크립트는 현재 기본값으로 **Google AI Pro** 등급 한도인 **일일 1,500회**를 분모로 사용하여 비율을 산출합니다.
 *   **요금제 동적 자동 감지:** 향후 배포 버전에서 CLI의 JSON 페이로드로부터 `"plan_tier"` 값을 실시간 분석하여 계정 등급(1,000회 / 1,500회 / 2,000회)에 맞게 일일 한도를 자동으로 확장하도록 설계되어 있습니다.
