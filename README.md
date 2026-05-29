@@ -1,4 +1,4 @@
-# Claude & Gemini CLI Statusline
+# Claude & Antigravity CLI Statusline
 
 A lightweight, real-time monitoring tool for developer AI CLI tools. It provides color-coded context window utilization and rate-limit pacing indicators for both **Claude Code** (`claude`) and **Antigravity CLI** (`gemini`).
 
@@ -53,8 +53,8 @@ According to the official Google for Developers documentation, the daily request
 ### 1. Clone the repository
 Clone this project into your preferred directory:
 ```bash
-git clone https://github.com/cookie2509011-png/claude-gemini-statusline.git
-cd claude-gemini-statusline
+git clone https://github.com/cookie2509011-png/claude-antigravity-statusline.git
+cd claude-antigravity-statusline
 chmod +x statusline.py statusline.sh
 ```
 
@@ -65,7 +65,7 @@ To display the status line, configure it via your global CLI configuration file 
 {
   "statusLine": {
     "type": "command",
-    "command": "python3 /absolute/path/to/claude-gemini-statusline/statusline.py"
+    "command": "python3 /absolute/path/to/claude-antigravity-statusline/statusline.py"
   }
 }
 ```
@@ -74,7 +74,7 @@ To display the status line, configure it via your global CLI configuration file 
 If you want to view your token pacing in your `tmux` status bar, add the command to your `~/.tmux.conf`:
 
 ```tmux
-set -g status-right "#(python3 /absolute/path/to/claude-gemini-statusline/statusline.py)"
+set -g status-right "#(python3 /absolute/path/to/claude-antigravity-statusline/statusline.py)"
 ```
 
 ---
