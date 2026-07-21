@@ -11,6 +11,10 @@ A lightweight, real-time monitoring tool for developer AI CLI tools. It provides
 - **Dual Support:** Natively supports Claude Code's custom `statusline-command` hook and falls back to tracking Gemini's Antigravity CLI usage.
 - **Pacing Intelligence (`p:XX%`):** Calculates how much of the rate-limit window has elapsed vs. how much you've consumed (for Claude), alerting you (via Green/Yellow/Red colors) if you are pacing to hit limits too early.
 - **Color-Coded Statuses:** Immediate visual cues based on usage and rate thresholds.
+- **Effort Badge:** Shows the active reasoning effort level (`[medium]`), colour-coded from blue (low) through green, yellow and orange to red (max).
+- **Session Cost & Duration:** Dimmed trailing segment with the running session cost (`$3.43`), elapsed time (`1h15m`) and the time of last activity (`@9:20`).
+- **Usage Logging:** Appends each sample to `usage_history.jsonl` in your Claude config directory for later charting.
+- **Cross-Platform:** Runs on macOS, Linux and Windows. The Python implementation is dependency-free and handles Windows path separators and console colour modes; the shell implementation supports both BSD and GNU coreutils.
 - **Dual Implementations:** Available as both a lightweight Shell script (`statusline.sh`) and a full-featured Python script (`statusline.py`).
 
 ---
@@ -63,6 +67,40 @@ To display the status line, configure it via your global CLI configuration file 
 }
 ```
 
+### Windows
+
+Use the Python implementation - `statusline.sh` depends on `jq` and POSIX
+`date`/`stat`, which native Windows shells do not provide.
+
+In `%USERPROFILE%\.claude\settings.json`, note that **backslashes must be
+escaped** in JSON (`\\`), or use forward slashes, which Windows accepts too:
+
+```json
+{
+  "statusLine": {
+    "type": "command",
+    "command": "python C:\\Users\\you\\claude-antigravity-statusline\\statusline.py"
+  }
+}
+```
+
+```json
+{
+  "statusLine": {
+    "type": "command",
+    "command": "python C:/Users/you/claude-antigravity-statusline/statusline.py"
+  }
+}
+```
+
+Notes:
+- Use `python` (not `python3`) - the `python3` shim is often absent on Windows.
+- The script enables ANSI colours on legacy `conhost.exe`; Windows Terminal
+  works out of the box.
+- Under Git Bash / MSYS2 / WSL, `statusline.sh` works as well; it detects GNU
+  coreutils and converts Windows paths via `cygpath`.
+- `CLAUDE_CONFIG_DIR` is honoured if you keep your Claude config elsewhere.
+
 ### 3. Integration with tmux (Optional)
 If you want to view your token pacing in your `tmux` status bar, add the command to your `~/.tmux.conf`:
 
@@ -80,6 +118,9 @@ set -g status-right "#(python3 /absolute/path/to/claude-antigravity-statusline/s
 ### Claude-specific:
 - **`5h:12% (p:8%, ~03:40)`** – 5-hour rolling request usage. `p:8%` indicates that 8% of the time window has passed. `~03:40` is the estimated time when the window resets.
 - **`7d:2% (p:1%)`** – 7-day rolling request usage compared to elapsed time window pace.
+
+- **`[medium]`** - Active reasoning effort level. Blue `low`, green `medium`, yellow `high`, orange `xhigh`, red `max`.
+- **`$3.43 · 1h15m (@9:20)`** - Session cost in USD, elapsed session time, and the time of the last transcript write.
 
 ### Gemini-specific:
 - **`24h:82/1500 (5.5%)`** – 24-hour rolling request usage. Shows the raw count of requests made in the last 24 hours (`82`), the daily limit (`1500`), and the percentage (`5.5%`).

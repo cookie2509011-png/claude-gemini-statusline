@@ -11,6 +11,10 @@
 - **듀얼 지원:** Claude Code의 커스텀 `statusline-command` 훅을 지원하며, Antigravity CLI(Gemini) 사용 시 로컬 로그를 분석하여 자동으로 세션을 추적합니다.
 - **페이스 계산 지능 (`p:XX%`):** 요율 제한 윈도우가 경과된 시간 대비 실제 소모한 토큰 비율을 계산하여(Claude 한정), 오버페이스로 한도에 도달할 위험이 있을 때 색상(초록/노랑/빨강)으로 시각 경고를 제공합니다.
 - **색상 구분 상태:** 사용량 및 요율 한도 기준에 따라 터미널에 즉각적인 시각적 피드백을 제공합니다.
+- **Effort 배지:** 현재 추론 강도(`[medium]`)를 표시하며, 파랑(low) → 초록(medium) → 노랑(high) → 주황(xhigh) → 빨강(max) 순으로 색이 바뀝니다.
+- **세션 비용 및 소요 시간:** 우측 흐린 회색 영역에 현재 세션 누적 비용(`$3.43`), 경과 시간(`1h15m`), 마지막 활동 시각(`@9:20`)을 표시합니다.
+- **사용량 로깅:** 매 갱신마다 Claude 설정 디렉토리의 `usage_history.jsonl`에 샘플을 기록하여 나중에 그래프로 분석할 수 있습니다.
+- **크로스 플랫폼:** macOS, Linux, Windows에서 모두 동작합니다. 파이썬 구현체는 외부 의존성이 없으며 Windows 경로 구분자(`\`)와 콘솔 색상 모드를 자동 처리하고, 쉘 구현체는 BSD와 GNU coreutils를 모두 지원합니다.
 - **두 가지 구현체 제공:** 가벼운 쉘 스크립트(`statusline.sh`)와 전체 기능을 갖춘 파이썬 스크립트(`statusline.py`)가 모두 포함되어 있습니다.
 
 ---
@@ -63,6 +67,38 @@ chmod +x statusline.py statusline.sh
 }
 ```
 
+### Windows 사용자
+
+Windows에서는 **파이썬 구현체(`statusline.py`)를 사용하세요.** `statusline.sh`는
+`jq`와 POSIX `date`/`stat`에 의존하므로 cmd.exe / PowerShell에서는 동작하지 않습니다.
+
+`%USERPROFILE%\.claude\settings.json`에 설정할 때 **JSON에서는 역슬래시를 두 번
+써야 합니다**(`\\`). 슬래시(`/`)를 써도 Windows에서 정상 동작합니다:
+
+```json
+{
+  "statusLine": {
+    "type": "command",
+    "command": "python C:\\Users\\사용자명\\claude-antigravity-statusline\\statusline.py"
+  }
+}
+```
+
+```json
+{
+  "statusLine": {
+    "type": "command",
+    "command": "python C:/Users/사용자명/claude-antigravity-statusline/statusline.py"
+  }
+}
+```
+
+참고 사항:
+- Windows에는 `python3` 심볼릭 링크가 없는 경우가 많으므로 `python`으로 실행하세요.
+- 구버전 콘솔(`conhost.exe`)에서도 색이 깨지지 않도록 스크립트가 ANSI 모드를 자동으로 켭니다. Windows Terminal은 별도 설정이 필요 없습니다.
+- Git Bash / MSYS2 / WSL 환경이라면 `statusline.sh`도 사용할 수 있습니다. GNU coreutils를 자동 감지하고 `cygpath`로 Windows 경로를 변환합니다.
+- Claude 설정 폴더를 다른 위치에 두었다면 `CLAUDE_CONFIG_DIR` 환경변수를 인식합니다.
+
 ### 3. tmux 상태 표시줄 연동 (선택 사항)
 사용 통계를 `tmux` 상태 표시줄에 실시간으로 띄우고 싶다면, `~/.tmux.conf`에 아래 설정을 추가합니다:
 
@@ -80,6 +116,9 @@ set -g status-right "#(python3 /absolute/path/to/claude-antigravity-statusline/s
 ### Claude 전용 영역:
 - **`5h:12% (p:8%, ~03:40)`** – 5시간 롤링 요청 사용률. `p:8%`는 5시간 시간 윈도우 중 8%가 지났음을 나타냅니다. `~03:40`은 한도가 리셋되는 예상 시각입니다.
 - **`7d:2% (p:1%)`** – 경과 시간에 대비한 7일 롤링 사용률.
+
+- **`[medium]`** – 현재 적용 중인 추론 강도(effort). 파랑 `low`, 초록 `medium`, 노랑 `high`, 주황 `xhigh`, 빨강 `max`.
+- **`$3.43 · 1h15m (@9:20)`** – 세션 누적 비용(USD), 세션 경과 시간, 마지막으로 기록이 갱신된 시각.
 
 ### Gemini/Antigravity 전용 영역:
 - **`24h:82/1500 (5.5%)`** – 24시간 롤링 요청 사용량. 최근 24시간 동안 소모한 실제 호출 횟수(`82`), 일일 총 제한량(`1500`), 백분율(`5.5%`)을 보여줍니다.
